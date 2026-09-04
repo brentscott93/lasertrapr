@@ -164,6 +164,7 @@ force_balance_analysis <- function(trap_data,
                                          ws = ws,
                                          displacement_type = displacement_type)
 
+
         #add better on times & displacements to final table
         single_molecule_results <- measured_hm_events$measured_events_hm_estimates %>%
           dplyr::full_join(cp_data$cp_event_transitions) %>%
@@ -208,6 +209,13 @@ force_balance_analysis <- function(trap_data,
                  "displacement_nm" = final_displacements,
                  "force_pn" = final_forces)
 
+        if(displacement_type == "peak"){
+          single_molecule_results <- dplyr::mutate(single_molecule_results,
+                                                   peak_nm_dp = peak_nm_index*hz,
+                                                   time_on_peak_to_end_dp = (cp_event_stop_dp - peak_nm_dp) + 1,
+                                                   time_on_peak_to_end_s = time_on_peak_to_end_dp/hz,
+                                                   time_on_peak_to_end_ms = time_on_peak_to_end_s*1000)
+          }
 ################################################
 ################################################
 ################################################

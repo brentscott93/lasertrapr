@@ -313,7 +313,8 @@ changepoint_analysis <- function(measured_hm_events,
                                  back_cp_method, 
                                  cp_running_var_window,
                                  ws,
-                                 displacement_type){
+                                 displacement_type,
+                                 is_force_balance = FALSE){
   #for dev
   #cp_running_var_window <- 5
   ## front_cp_method <- "Variance"

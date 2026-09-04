@@ -61,4 +61,18 @@ run_app()
 ##
 ## cname
 
-## gen_rnorm(measured_events, cname)
+##
+ ## gen_rnorm(measured_events, cname)
+## try <- data.frame(cp_event_stop_dp = seq(1000, 2000, by = 100),
+##                   peak_nm_index = seq(0, 200, by = 20))
+
+## try
+
+## hz <- 4
+
+## dplyr::mutate(try,
+##               peak_nm_dp = (peak_nm_index*hz)+1,
+##               time_on_peak_to_end_dp = cp_event_stop_dp-peak_nm_dp,
+##               time_on_peak_to_end_s = time_on_peak_to_end_dp/hz,
+##               time_on_peak_to_end_ms = time_on_peak_to_end_dp*1000
+##               )
