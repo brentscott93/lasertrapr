@@ -1,0 +1,55 @@
+
+R version 4.3.1 (2023-06-16) -- "Beagle Scouts"
+Copyright (C) 2023 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+During startup - Warning messages:
+1: Setting LC_CTYPE failed, using "C" 
+2: Setting LC_COLLATE failed, using "C" 
+3: Setting LC_TIME failed, using "C" 
+4: Setting LC_MESSAGES failed, using "C" 
+5: Setting LC_MONETARY failed, using "C" 
+6: Setting LC_PAPER failed, using "C" 
+7: Setting LC_MEASUREMENT failed, using "C" 
+> setwd('/home/myolab/git/lasertrapr/')
+> > test <- 1
+> > file_cal <- "cal_2026-12-18_f1_d1_b1.lvm"
+> 
+> > filename <- "2026-12-18_f1_d1_m1_1.txt"
+> stringr::str_match
+function (string, pattern) 
+{
+    check_lengths(string, pattern)
+    if (type(pattern) != "regex") {
+        cli::cli_abort("`pattern` must be a regular expression.")
+    }
+    stri_match_first_regex(string, pattern, opts_regex = opts(pattern))
+}
+<bytecode: 0x1dabf2f0>
+<environment: namespace:stringr>
+> ?str_match
+> str_match(filename, file_cal)
+Error in str_match(filename, file_cal) : 
+  could not find function "str_match"
+> stringr::str_match(filename, file_cal)
+     [,1]
+[1,] NA  
+> stringr::str_all(filename, file_cal)
+Error: 'str_all' is not an exported object from 'namespace:stringr'
+> stringr::str_match_all(filename, file_cal)
+[[1]]
+     [,1]
+
+> 

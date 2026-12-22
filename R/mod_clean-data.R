@@ -271,7 +271,25 @@ mod_clean_data_server <- function(input, output, session, f){
         ##        )
       )
 
-    } else {
+    } else if(o$data$lab == "impetux"){
+
+          tagList(
+            fluidRow(style = "padding-top: 23px;",
+                     column(4, style = "padding-left: 5px; padding-right: 5px;",
+                            verbatimTextOutput(ns("options_hz"))
+                            ),
+                     column(4, style = "padding-left: 5px; padding-right: 5px;",
+                            verbatimTextOutput(ns("nm_pn1"))
+                            ),
+                     column(4, style = "padding-left: 5px; padding-right: 5px;",
+                            verbatimTextOutput(ns("nm_pn2"))
+                            )
+                     )
+          )
+
+
+
+      } else {
       if(file.exists(file.path(f$obs$path, "header.csv"))){
 
         if(o$data$channels == 2){
@@ -332,6 +350,17 @@ mod_clean_data_server <- function(input, output, session, f){
         output$pn_nm2 <- renderText({
             req(o$data)
             paste0("pN/nm2: ", round(as.numeric(o$data$nm2pn2), 3))
+        })
+
+
+        output$nm_pn1 <- renderText({
+            req(o$data)
+            paste0("nm/pN1: ", round(as.numeric(o$data$pn2nm1), 1))
+        })
+
+        output$nm_pn2 <- renderText({
+            req(o$data)
+            paste0("nm/pN2: ", round(as.numeric(o$data$pn2nm2), 1))
         })
 
 
@@ -536,7 +565,7 @@ mod_clean_data_server <- function(input, output, session, f){
 
     req(substring(f$obs_input, 1, 3) == 'obs')
     if(is.null(o$data$lab)) o$data$lab <- "not"
-    if(file.exists(file.path(f$obs$path, "header.csv")) || o$data$lab == "lumicks"){
+    if(file.exists(file.path(f$obs$path, "header.csv")) || o$data$lab %in% c("lumicks", "impetux")){
 tagList(
 column(9,
     sliderInput(ns("trap_filter_sliderInput"),
@@ -585,6 +614,7 @@ column(3,
  # read the data to mak the dygraph
   dg_data <- reactiveValues(make_graph = 0)
   observeEvent(input$graph,  {
+    ## browser()
      defend_if_empty(f$obs_input,
                      ui = 'No observation folder selected.', 
                      type = 'error')
@@ -647,6 +677,28 @@ column(3,
               trap_data$bead_2 <- trap_data$bead_2*-1
             }
 
+
+
+          } else if(o$data$lab == "impetux"){
+
+            # the impetux data is uploaded in force (pN)
+            # the "raw data" column is initially in pN, not mV
+            # convert to nm because save data block
+            # first converts to nanometers
+            # and then applies baseline corrections
+            # converting to nanometers first will make
+            # everything else downstream correct
+
+            trap_data <- trap_data[, .(
+              time_sec = .I/hz(),
+              bead_1 = raw_bead_1*o$data$pn2nm1[1],
+              bead_2 = raw_bead_2*o$data$pn2nm2[1])
+            ]
+
+            if(input$flip_trace == "y"){
+              trap_data$bead_1 <- trap_data$bead_1*-1
+              trap_data$bead_2 <- trap_data$bead_2*-1
+            }
 
 
           } else {
@@ -789,7 +841,24 @@ column(3,
                             axisLineWidth = 3,
                             axisLabelFontSize = 15,
                             drawGrid = FALSE)
-      } else {
+      } else if(o$data$lab == "impetux"){
+
+      dg <- dygraphs::dygraph(data,
+                              ylab = "nanometers",
+                              xlab = "Seconds",
+                              main = paste0("SENSOCELL ", dg_data$title)) |>
+        dygraphs::dySeries("bead_1", color = "black") |>
+        dygraphs::dySeries("bead_2", color = "red") |>
+        dygraphs::dyRangeSelector(fillColor ="", strokeColor = "black") |>
+        dygraphs::dyUnzoom() |>
+        dygraphs::dyOptions(axisLabelColor = "black",
+                            gridLineColor = "black",
+                            axisLineColor = "black",
+                            axisLineWidth = 3,
+                            axisLabelFontSize = 15,
+                            drawGrid = FALSE)
+
+       } else {
       dg <- dygraphs::dygraph(data,  ylab = "nm", xlab = "Seconds",  main = dg_data$title) |>
         dygraphs::dySeries("bead_1", color = "black") |>
         dygraphs::dySeries("bead_2", color = "red") |>
@@ -1208,6 +1277,9 @@ output$move_files <- renderText({
         if(o$data$lab == "lumicks"){
           pb1 <- data$raw_bead_1
           pb2 <- data$raw_bead_2
+        } else if(o$data$lab == "impetux"){
+          pb1 <- data$raw_bead_1*o$data$pn2nm1[1]
+          pb2 <- data$raw_bead_2*o$data$pn2nm2[1]
         } else {
           pb1 <- data$raw_bead_1*o$data$mv2nm[1]
           pb2 <- data$raw_bead_2*o$data$mv2nm2[1]

@@ -20,6 +20,7 @@ mod_split_obs_ui <- function(id){
                                  label = 'Method',
                                  choices = c("Upload" = "upload",
                                              "Lumicks" = "lumicks",
+                                             "Impetux" = "impetux",
                                              "Split Obs" = "split_obs"),
                                  direction = "horizontal",
                                  width = "100%",
@@ -68,8 +69,6 @@ mod_split_obs_ui <- function(id){
                                                          status = "primary" ))
 
                    ),
-
-
                    conditionalPanel(
                      condition = "input.in_header == true", ns = ns,
                      fluidRow(
@@ -99,8 +98,6 @@ mod_split_obs_ui <- function(id){
                                            width = "100%")
                               )
                      ),
-
-
                      conditionalPanel(
                        condition = "input.channels == 2", ns = ns,
                        fluidRow(
@@ -211,6 +208,27 @@ mod_split_obs_ui <- function(id){
                                 style = 'margin-top: 25px;')
                    )
                    )
+                 ), #conditional close
+                    #
+                 conditionalPanel(
+                   condition = " input.upload_method == 'impetux'", ns = ns,
+
+                   fluidRow(
+                     column(12,
+                            shinyFiles::shinyDirButton(ns("file_input_impetux"),
+                                                         label = "Browse...",
+                                                         title = "Select a Conditions Folder",
+                                                         multiple = FALSE,
+                                                         style = "width: 100%; margin-bottom: 5px;"),
+                            actionButton(ns("impetux_upload"),
+                                         "Initialize Data",
+                                         width = "100%",
+                                         icon = icon("play-circle"),
+                                         style = 'margin-top: 25px;')
+                            )
+                   )
+                   ## )
+                   ## )
                  ), #conditional close
                  conditionalPanel(
                    condition = " input.upload_method == 'split_obs'", ns = ns,
@@ -358,6 +376,15 @@ mod_split_obs_server <- function(input, output, session, f){
                     defaultRoot = "home",
                     defaultPath = "",
                     session = session)
+
+
+    shinyDirChoose(input = input,
+                    id = "file_input_impetux",
+                    roots = c(home=dirname(path.expand("~"))),
+                    defaultRoot = "home",
+                    defaultPath = "",
+                    session = session)
+
 
     ## header cal info
     ## these values correspond to the LINE NUMBERS where the info can be found in the headers of the data files
@@ -1101,7 +1128,26 @@ mod_split_obs_server <- function(input, output, session, f){
       f$new_obs_from_split <- f$new_obs_from_split + 1
     })
 
+############## read impetux sensocell
+    observeEvent(input$impetux_upload, {
 
+      defend_if_empty(f$project, "No 'Project' folder selected. Please select a folder with the folder chooser above.")
+      defend_if_empty(f$conditions, "No 'Conditions' folder selected. Please select a folder with the folder chooser above.")
+      defend_if_empty(f$date, "No 'Date' folder selected. Please select a folder with the folder chooser above.")
+      ## defend_if_equal(input$hz == 0, "Please enter sampling frequency, Hz.")
+      req(nchar(f$date$path>0))
+
+
+      input_data <- shinyFiles::parseDirPath(c(home=dirname(path.expand("~"))), input$file_input_impetux)
+
+      read_impetux(input_data = input_data,
+                   project = f$project,
+                   conditions = f$conditions,
+                   date = f$date,
+                   find_cal = TRUE)
+
+      f$new_obs_from_split <- f$new_obs_from_split + 1
+    })
 
 
 
