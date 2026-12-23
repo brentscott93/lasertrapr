@@ -279,10 +279,10 @@ mod_clean_data_server <- function(input, output, session, f){
                             verbatimTextOutput(ns("options_hz"))
                             ),
                      column(4, style = "padding-left: 5px; padding-right: 5px;",
-                            verbatimTextOutput(ns("nm_pn1"))
+                            verbatimTextOutput(ns("pn_nm1"))
                             ),
                      column(4, style = "padding-left: 5px; padding-right: 5px;",
-                            verbatimTextOutput(ns("nm_pn2"))
+                            verbatimTextOutput(ns("pn_nm2"))
                             )
                      )
           )
@@ -353,15 +353,15 @@ mod_clean_data_server <- function(input, output, session, f){
         })
 
 
-        output$nm_pn1 <- renderText({
-            req(o$data)
-            paste0("nm/pN1: ", round(as.numeric(o$data$pn2nm1), 1))
-        })
+        ## output$nm_pn1 <- renderText({
+        ##     req(o$data)
+        ##     paste0("nm/pN1: ", round(as.numeric(o$data$pn2nm1), 1))
+        ## })
 
-        output$nm_pn2 <- renderText({
-            req(o$data)
-            paste0("nm/pN2: ", round(as.numeric(o$data$pn2nm2), 1))
-        })
+        ## output$nm_pn2 <- renderText({
+        ##     req(o$data)
+        ##     paste0("nm/pN2: ", round(as.numeric(o$data$pn2nm2), 1))
+        ## })
 
 
   output$baseline_range_box <- renderUI({
@@ -688,11 +688,12 @@ column(3,
             # and then applies baseline corrections
             # converting to nanometers first will make
             # everything else downstream correct
+            # since sensocell is pN divide by pN/nm to get nam
 
             trap_data <- trap_data[, .(
               time_sec = .I/hz(),
-              bead_1 = raw_bead_1*o$data$pn2nm1[1],
-              bead_2 = raw_bead_2*o$data$pn2nm2[1])
+              bead_1 = raw_bead_1/o$data$nm2pn[1],
+              bead_2 = raw_bead_2/o$data$nm2pn2[1])
             ]
 
             if(input$flip_trace == "y"){
@@ -1278,8 +1279,8 @@ output$move_files <- renderText({
           pb1 <- data$raw_bead_1
           pb2 <- data$raw_bead_2
         } else if(o$data$lab == "impetux"){
-          pb1 <- data$raw_bead_1*o$data$pn2nm1[1]
-          pb2 <- data$raw_bead_2*o$data$pn2nm2[1]
+          pb1 <- data$raw_bead_1/o$data$nm2pn[1]
+          pb2 <- data$raw_bead_2/o$data$nm2pn2[1]
         } else {
           pb1 <- data$raw_bead_1*o$data$mv2nm[1]
           pb2 <- data$raw_bead_2*o$data$mv2nm2[1]
